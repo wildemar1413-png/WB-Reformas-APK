@@ -1,0 +1,48 @@
+
+name: Gerar APK WB Reformas
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar arquivos
+        uses: actions/checkout@v4
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Configurar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Configurar Android
+        uses: android-actions/setup-android@v3
+
+      - name: Extrair projeto
+        run: unzip -o WB_Reformas_Projeto_APK.zip -d projeto
+
+      - name: Instalar Android SDK
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+
+      - name: Gerar APK
+        run: gradle -p projeto/WB_Reformas_APK_Projeto assembleDebug --no-daemon
+
+      - name: Disponibilizar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: WB-Reformas-APK
+          path: projeto/WB_Reformas_APK_Projeto/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14
+          
